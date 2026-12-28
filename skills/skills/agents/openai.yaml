@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vento Skills"
+  short_description: "创建、更新和管理项目专属 Skill，沉淀可复用的开发经验"
+  default_prompt: "$vento:skills 检查已有项目 Skill，找出值得整理或更新的工作流程。"

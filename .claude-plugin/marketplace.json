@@ -3,13 +3,13 @@
   "owner": {
     "name": "wenct"
   },
-  "description": "Lightweight project guidance, task-specific skills, roadmaps, engineering decisions and on-demand diagrams for Codex and Claude Code.",
+  "description": "管理项目规范、项目技能、需求规划与工程决策，按需审查项目知识或绘制图示。",
   "plugins": [
     {
       "name": "vento",
       "source": "./",
-      "description": "Lightweight project guidance, task-specific skills, roadmaps, engineering decisions and on-demand diagrams for Codex and Claude Code.",
-      "version": "0.5.0",
+      "description": "管理项目规范、项目技能、需求规划与工程决策，按需审查项目知识或绘制图示。",
+      "version": "0.5.1",
       "category": "productivity",
       "keywords": [
         "agents",

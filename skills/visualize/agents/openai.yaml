@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vento Visualize"
+  short_description: "基于当前源码按需绘制架构图、流程图、时序图和状态图"
+  default_prompt: "$vento:visualize 用 Archify 根据当前源码绘制项目架构图。"

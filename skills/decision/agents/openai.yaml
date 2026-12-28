@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vento Decision"
+  short_description: "记录和检索工程决策、技术取舍及被否决的方案和具体原因"
+  default_prompt: "$vento:decision 查找相关历史决策，记录这次确定的方案与取舍。"

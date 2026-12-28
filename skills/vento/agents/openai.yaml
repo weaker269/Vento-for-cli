@@ -1,4 +1,4 @@
 interface:
   display_name: "Vento"
-  short_description: "Keep project guidance and engineering decisions useful."
-  default_prompt: "Use Vento to bootstrap this project."
+  short_description: "分析当前需求，自动选择合适的 Vento 工作模式"
+  default_prompt: "$vento:vento 根据我的需求选择合适的工作模式。"

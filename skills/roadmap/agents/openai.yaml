@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vento Roadmap"
+  short_description: "管理项目需求、开发优先级、实施进度与下一阶段的工作规划"
+  default_prompt: "$vento:roadmap 核对当前需求的完成进度，梳理下一阶段的优先级。"

@@ -30,12 +30,12 @@ def main() -> int:
 
     manifest_path = root / ".claude-plugin" / "plugin.json"
     marketplace_path = root / ".claude-plugin" / "marketplace.json"
-    skill_path = root / "skills" / "vento" / "SKILL.md"
+    skills = root / "skills"
     compatibility_files = (
-        root / "skills" / "vento" / "references" / "claude-code.md",
-        root / "skills" / "vento" / "assets" / "CLAUDE.template.md",
-        root / "skills" / "vento" / "assets" / "CLAUDE.agents-bridge.template.md",
-        root / "skills" / "vento" / "assets" / "AGENTS.claude-bridge.template.md",
+        skills / "vento" / "references" / "claude-code.md",
+        skills / "vento" / "assets" / "CLAUDE.template.md",
+        skills / "vento" / "assets" / "CLAUDE.agents-bridge.template.md",
+        skills / "vento" / "assets" / "AGENTS.claude-bridge.template.md",
     )
     manifest = read_json(manifest_path, errors) if manifest_path.exists() else None
     marketplace = read_json(marketplace_path, errors) if marketplace_path.exists() else None
@@ -44,8 +44,12 @@ def main() -> int:
         errors.append(f"{manifest_path}: missing Claude plugin manifest")
     if not marketplace_path.exists():
         errors.append(f"{marketplace_path}: missing Claude marketplace manifest")
-    if not skill_path.exists():
-        errors.append(f"{skill_path}: missing Vento skill entrypoint")
+    for name in ("vento", "bootstrap", "skills", "roadmap", "decision", "review", "visualize"):
+        folder = skills / name
+        if not (folder / "SKILL.md").is_file():
+            errors.append(f"{folder}: missing SKILL.md")
+        if name != "vento" and not (skills / "vento" / "references" / f"{name}.md").is_file():
+            errors.append(f"{folder}: missing shared reference for {name}")
     for path in compatibility_files:
         if not path.exists():
             errors.append(f"{path}: missing Claude Code compatibility asset")

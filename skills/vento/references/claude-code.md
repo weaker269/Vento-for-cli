@@ -1,8 +1,10 @@
 # Claude Code compatibility
 
-The Vento plugin exposes `skills/vento/SKILL.md` as `/vento:vento`. Keep one
-shared skill at the plugin root under `skills/`. Keep the version in
-`.claude-plugin/plugin.json` aligned with `.claude-plugin/marketplace.json`.
+Use `/vento:vento` for automatic routing or choose `/vento:bootstrap`,
+`/vento:skills`, `/vento:roadmap`, `/vento:decision`, `/vento:review` or
+`/vento:visualize`. Each shortcut lives in `skills/<mode>/` and reads the
+shared rules and its own reference from `skills/vento/`. Keep both Claude
+plugin manifests on the same version.
 
 A Claude Code project starts with `CLAUDE.md` and the current-state map.
 Create `.claude/skills/` only for a real project skill. When adding another
@@ -29,8 +31,7 @@ claude plugin update vento@vento --scope user --yes
 ## Verification
 
 `scripts/validate_claude_plugin.py` checks the repository package and metadata.
-Verify the installed plugin separately, then invoke `/vento:vento` in a new
-Claude Code session to confirm the loaded version.
+Check the installed version and seven skills, then start a new session.
 
 ```bash
 claude plugin list --json

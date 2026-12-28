@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vento Review"
+  short_description: "审查项目规范和知识文档，发现过时或与代码不一致的内容"
+  default_prompt: "$vento:review 对照当前源码检查项目规范和文档，列出过时内容与修正建议。"

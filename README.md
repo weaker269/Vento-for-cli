@@ -1,22 +1,29 @@
 # Vento
 
-Vento 0.5.0 is one project collaboration skill for Codex and Claude Code.
+Vento 0.5.1 is one plugin for Codex and Claude Code with a general entry point
+and six shortcuts.
 A new project starts with two files. Routine changes go straight to
 implementation and focused verification. Only update knowledge the work
 invalidates or a future maintainer will need.
 
 ## Using Vento
 
-Ask in natural language. The six modes are requests to the same skill.
+In Codex, type `$vento` and choose a skill by its English name and Chinese
+description. In Claude Code, type `/vento:` to choose a command. Add your
+request in natural language. Use **Vento** when you want it to pick a mode.
 
-| Request | What happens |
-| --- | --- |
-| [Bootstrap](skills/vento/references/bootstrap.md) · Set up Vento here | Establish native guidance and a map of current code. |
-| [Skills](skills/vento/references/skills.md) · Capture how we deploy | Record reusable steps, pitfalls and checks for a real project task. |
-| [Roadmap](skills/vento/references/roadmap.md) · What work is left? | Inspect or update work worth tracking across sessions. |
-| [Decision](skills/vento/references/decision.md) · Why did we reject automatic retries? | Look up or preserve a trade-off independently of the roadmap. |
-| [Review](skills/vento/references/review.md) · Is this guidance current? | Check structure or compare relevant guidance against source evidence. |
-| [Visualize](skills/vento/references/visualize.md) · Draw the request lifecycle | Use the optional Archify skill to deliver a snapshot on request. |
+| Codex menu | Claude Code | Example request |
+| --- | --- | --- |
+| [Vento](skills/vento/SKILL.md) | `/vento:vento` | 我刚接手项目，帮我梳理现状和接下来的工作。 |
+| [Vento Bootstrap](skills/vento/references/bootstrap.md) | `/vento:bootstrap` | 初始化项目规范，保留已有约束。 |
+| [Vento Skills](skills/vento/references/skills.md) | `/vento:skills` | 把刚才的部署流程整理成项目 Skill。 |
+| [Vento Roadmap](skills/vento/references/roadmap.md) | `/vento:roadmap` | 看看还有哪些需求没完成。 |
+| [Vento Decision](skills/vento/references/decision.md) | `/vento:decision` | 查一下之前为什么放弃自动重试。 |
+| [Vento Review](skills/vento/references/review.md) | `/vento:review` | 对照代码检查启动说明有没有过时。 |
+| [Vento Visualize](skills/vento/references/visualize.md) | `/vento:visualize` | 画出一次请求的调用链和失败分支。 |
+
+Each shortcut selects one mode. All seven skills use the same rules,
+references, templates and scripts under `skills/vento/`.
 
 ## Project layout
 
@@ -164,7 +171,8 @@ claude plugin update vento@vento --scope user --yes
 claude plugin enable vento@vento --scope user
 ```
 
-Start a new Claude Code session and invoke `/vento:vento`. See
+Start a new Claude Code session and try `/vento:vento` or a shortcut such as
+`/vento:review`. See
 [Claude Code compatibility](skills/vento/references/claude-code.md) for
 verification and bridge details.
 

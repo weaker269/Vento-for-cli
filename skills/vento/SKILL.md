@@ -1,12 +1,13 @@
 ---
 name: vento
-description: Maintain project knowledge for Codex and Claude Code. Use for native project guidance, current-state maps, project skills, demand planning, recording or revisiting engineering decisions, checking stale guidance, or drawing a project diagram on request.
+description: 分析当前需求，自动选择合适的 Vento 工作模式
 ---
 
 # Vento
 
-Use the project's own guidance and source evidence. Read just the reference for
-the task. The names below are natural-language requests to this skill.
+Use the project's own guidance and source evidence. For a direct shortcut,
+follow the selected mode. Otherwise choose the mode that fits the request.
+Load only the relevant reference.
 
 | Request | Purpose | Reference |
 | --- | --- | --- |

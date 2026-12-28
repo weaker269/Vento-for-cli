@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vento Bootstrap"
+  short_description: "初始化或升级项目开发规范，建立项目知识入口和代码地图"
+  default_prompt: "$vento:bootstrap 检查现有项目规则，初始化或升级开发规范和项目现状文档。"

@@ -1,7 +1,7 @@
 {
   "name": "vento",
-  "version": "0.5.0+codex.20261228023655",
-  "description": "Lightweight project guidance, task-specific skills, roadmaps, engineering decisions and on-demand diagrams for Codex and Claude Code.",
+  "version": "0.5.1+codex.20261228073642",
+  "description": "管理项目规范、项目技能、需求规划与工程决策，按需审查项目知识或绘制图示。",
   "author": {
     "name": "wenct"
   },
@@ -19,8 +19,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Vento",
-    "shortDescription": "Keep project knowledge useful and concise.",
-    "longDescription": "Start with native guidance and a current-state map. Capture recurring workflows, track planned work, preserve engineering decisions, review project knowledge and request diagrams through Archify.",
+    "shortDescription": "分析当前需求，自动选择合适的 Vento 工作模式",
+    "longDescription": "管理项目规范、项目技能、需求规划与工程决策，按需审查项目知识或绘制图示。",
     "developerName": "wenct",
     "category": "Productivity",
     "capabilities": [
@@ -32,12 +32,13 @@
       "On-demand diagrams"
     ],
     "defaultPrompt": [
-      "Use Vento to bootstrap this project.",
-      "Use Vento to capture this deployment workflow as a project skill.",
-      "Use Vento to review the active roadmap.",
-      "Use Vento to record the rationale for this engineering decision.",
-      "Use Vento to check whether project guidance is current.",
-      "Use Vento to visualize the request lifecycle."
+      "$vento:vento 根据我的需求选择合适的工作模式。",
+      "$vento:bootstrap 检查现有项目规则，初始化或升级开发规范和项目现状文档。",
+      "$vento:skills 检查已有项目 Skill，找出值得整理或更新的工作流程。",
+      "$vento:roadmap 核对当前需求的完成进度，梳理下一阶段的优先级。",
+      "$vento:decision 查找相关历史决策，记录这次确定的方案与取舍。",
+      "$vento:review 对照当前源码检查项目规范和文档，列出过时内容与修正建议。",
+      "$vento:visualize 用 Archify 根据当前源码绘制项目架构图。"
     ]
   }
 }
