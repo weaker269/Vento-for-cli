@@ -1,71 +1,29 @@
 # Project Agent Rules
 
-This file is the project-level behavior entry for AI agents. It is policy-first, not an implementation inventory. Current code facts live in the current-state document and source code.
+<!-- Name the project and its purpose in one sentence. -->
 
-## Project Identity
-
-- Project:
-- Current facts entry: `docs/productization/codebase-current-state.md`
-- Primary source roots:
-
-Keep this section short. Do not describe subsystem details here.
+See `docs/codebase-current-state.md` for current facts and source entry points.
+<!-- Add only existing resources relevant to common tasks. -->
 
 ## Working Rules
 
-- Default language:
-- Secrets and environment rules:
+- Check source, configuration and tests for facts before asking the user.
+- Handle routine changes directly and run focused checks. Skip planning
+  documents and project-wide reviews for ordinary work.
+- Reuse existing components. Add abstractions or dependencies only for a
+  concrete need. Keep unrelated cleanup out of scope.
+- Update only guidance or facts the change invalidates.
+- Before changing a core rule or removing a workaround, search related
+  Decisions by topic. Use Vento Decision for significant design choices or
+  hard-won lessons that code and tests cannot explain. Update an existing
+  record where possible. Write new records under `docs/decisions/` only as
+  needed, including after implementation. Explain the choice and its trade-offs
+  so future readers can understand it without the original conversation.
 
-## Context Entry Points
+## Project Constraints
 
-- Current state: `docs/productization/codebase-current-state.md`
-- Project skills:
-- Construct docs: `docs/construct/`
-- Architecture assets (when initialized): `docs/construct/architecture/`
-- Flow assets (when initialized): `docs/construct/flows/`
-- Planning (read only for planning or design tasks): `docs/productization/active-roadmap.md` and its linked specs
-- Source roots:
-- Tests:
-- Config/schema:
-
-List only top-level roots or truth-source paths. Put detailed module maps, route lists, and docs inventories in current-state docs or project skills. Keep construct docs for topic-specific human-facing system construction, not the codebase current-state entrypoint.
+<!-- Preserve applicable local policies, critical boundaries and exceptions. -->
 
 ## Core Commands
 
-```bash
-# install
-
-# build
-
-# typecheck
-
-# test
-```
-
-Keep only commands most agents need. Put task-specific validation matrices in project skills.
-
-## Architecture Guardrails
-
-- Project-wide invariant:
-- High-risk boundary:
-- Obsolete path not to restore:
-
-Keep this section to project-wide guardrails. Put subsystem-specific guidance in current-state docs or project skills.
-
-## Vento Maintenance Gate
-
-After code changes, check whether the change affects:
-
-- `AGENTS.md`
-- `.agents/skills`
-- current-state docs
-- construct docs
-- architecture manifest and `.drawio`/Diagram IR assets
-- flow manifest, semantic model, and Mermaid assets
-- roadmap item status and linked spec status
-
-Explain what was updated or why no Vento asset update was needed.
-If architecture maintenance is initialized, also verify that the current-state/map
-entry still links the architecture manifest, affected views remain within their
-density budgets, and render/visual status is reported honestly. If flow maintenance
-is initialized, identify the affected scenarios and keep Mermaid render and visual
-review status separate.
+<!-- Include only verified, frequently used commands. -->

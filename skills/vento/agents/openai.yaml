@@ -1,4 +1,4 @@
 interface:
   display_name: "Vento"
-  short_description: "Apply the Vento AI project collaboration framework."
+  short_description: "Keep project guidance and engineering decisions useful."
   default_prompt: "Use Vento to bootstrap this project."

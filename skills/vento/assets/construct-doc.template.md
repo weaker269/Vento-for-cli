@@ -1,31 +1,15 @@
-# Construct Topic
+# Domain topic
 
-Recommended path: `docs/construct/<topic>.md`
+<!-- Describe the implemented behavior this document helps readers understand. -->
 
-This document explains current system construction for human engineers. It should describe implemented behavior, not future plans.
+## How It Works
 
-Construct docs are topic-based flow/state/invariant documents. Do not use them as the codebase current-state entrypoint; use `docs/productization/codebase-current-state.md` for that.
+<!-- Trace the relevant entry points, decisions, state changes and failure paths. -->
 
-## Scope
+## Constraints
 
-- 
+<!-- Explain ownership, invariants and exceptions. Link relevant Decisions for rationale. -->
 
-## Entry Points
+## Verification
 
-- 
-
-## Flow
-
-1. 
-
-## Data And State
-
-- 
-
-## Invariants
-
-- 
-
-## Validation
-
-- 
+<!-- Identify where readers can check this behavior in code, configuration or tests. -->

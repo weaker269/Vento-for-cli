@@ -1,7 +1,7 @@
 {
   "name": "vento",
-  "version": "0.4.0",
-  "description": "Portable AI project collaboration framework for Codex and Claude Code, with native-first guidance, project skills, current-state, architecture maps, runtime flows, roadmap and design spec maintenance.",
+  "version": "0.5.0",
+  "description": "Lightweight project guidance, task-specific skills, roadmaps, engineering decisions and on-demand diagrams for Codex and Claude Code.",
   "author": {
     "name": "wenct"
   },
@@ -11,9 +11,8 @@
     "skills",
     "roadmap",
     "project-knowledge",
-    "architecture",
-    "drawio",
-    "flows",
-    "mermaid"
+    "decisions",
+    "review",
+    "archify"
   ]
 }

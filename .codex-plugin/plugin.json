@@ -1,7 +1,7 @@
 {
   "name": "vento",
-  "version": "0.4.0+codex.20261103065625",
-  "description": "Portable AI project collaboration framework for Codex and Claude Code.",
+  "version": "0.5.0+codex.20261228023655",
+  "description": "Lightweight project guidance, task-specific skills, roadmaps, engineering decisions and on-demand diagrams for Codex and Claude Code.",
   "author": {
     "name": "wenct"
   },
@@ -11,31 +11,33 @@
     "skills",
     "roadmap",
     "project-knowledge",
-    "codex",
-    "architecture",
-    "drawio",
-    "flows",
-    "mermaid"
+    "decisions",
+    "review",
+    "archify",
+    "codex"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Vento",
-    "shortDescription": "Maintain AI-ready project knowledge.",
-    "longDescription": "Vento helps Codex and Claude Code bootstrap and maintain native-first project collaboration assets: authoritative guidance, project skills, current-state docs, architecture maps, runtime flows, roadmap lifecycle rules, validation checks, and refresh workflows.",
+    "shortDescription": "Keep project knowledge useful and concise.",
+    "longDescription": "Start with native guidance and a current-state map. Capture recurring workflows, track planned work, preserve engineering decisions, review project knowledge and request diagrams through Archify.",
     "developerName": "wenct",
     "category": "Productivity",
     "capabilities": [
-      "Project analysis",
-      "Write",
-      "Architecture maps",
-      "Runtime flow models"
+      "Project guidance",
+      "Project skills",
+      "Roadmaps",
+      "Engineering decisions",
+      "Project review",
+      "On-demand diagrams"
     ],
     "defaultPrompt": [
       "Use Vento to bootstrap this project.",
-      "Use Vento to manage project skills.",
-      "Use Vento to replace the roadmap.",
-      "Use Vento to initialize and maintain architecture maps.",
-      "Use Vento to initialize and maintain runtime flows."
+      "Use Vento to capture this deployment workflow as a project skill.",
+      "Use Vento to review the active roadmap.",
+      "Use Vento to record the rationale for this engineering decision.",
+      "Use Vento to check whether project guidance is current.",
+      "Use Vento to visualize the request lifecycle."
     ]
   }
 }

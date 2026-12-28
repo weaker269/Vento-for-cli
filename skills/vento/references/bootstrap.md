@@ -1,92 +1,42 @@
-# Vento Bootstrap
+# Bootstrap
 
-Use this mode when a project is first adopting Vento or needs a baseline AI collaboration skeleton.
+A fresh project needs just the active host's guidance and
+`docs/codebase-current-state.md`. Reuse an existing current-state entry such as
+`docs/productization/codebase-current-state.md` in place.
 
-## Scope
+## Establish the baseline
 
-Bootstrap may propose or create:
+1. Read existing guidance and check both native skill locations before choosing
+   the authoritative host. Preserve local rules, conventions and user edits.
+2. Verify the project purpose, main modules, entry points and core commands
+   against the README, source, build configuration and tests. If useful, run
+   the bundled `scripts/inventory_project.py` from the host project root.
+   Resolve facts locally. Flag material unknowns instead of guessing.
+3. Use `assets/current-state.template.md` for a short map of current behavior
+   and source paths. Keep future work in the Roadmap and design rationale in
+   Decisions. A separate Construct document is useful only for complex domain
+   behavior that needs a sustained explanation.
+4. Use `assets/AGENTS.template.md` for Codex or `assets/CLAUDE.template.md` for
+   Claude Code. Point to the actual map. Keep host guidance short, with rules,
+   high-risk constraints and common commands. When updating an older template,
+   replace its Vento maintenance checklist with the template's Working Rules.
+5. Fill template comments with verified content. Drop unused sections and
+   comments. Link only existing resources. Leave optional skills, roadmaps,
+   decisions, plans, topic documents and empty directories out of initialization.
 
-- the active host's native guidance (`AGENTS.md` for Codex or `CLAUDE.md` for Claude Code)
-- the active host's native project skill directory when Skills mode later needs it
-- cross-agent bridge files only when a second host is explicitly added
-- a concise current-state document
-- optional construct doc skeletons
-- optional roadmap recommendation
-- recommendations for future project skills
+Check that guidance resolves to the map and its paths exist. Report the
+authoritative host, changes and any material gaps.
 
-Bootstrap must not create a full native project skill set (`.agents/skills` or `.claude/skills`) or manage roadmap replacement. Use Skills or Roadmap mode for those.
+## Adding a second host
 
-## Default Paths
+Keep the first host authoritative. A single host needs no bridge. Add the other
+host only when requested. Create the skill symlink only once project skills exist.
 
-Prefer these paths unless the target project already has a clear, compatible convention:
+| First host | Second host guidance | Skill symlink |
+| --- | --- | --- |
+| Codex | `CLAUDE.md` from `assets/CLAUDE.agents-bridge.template.md` imports `@AGENTS.md` | `.claude/skills -> ../.agents/skills` |
+| Claude Code | `AGENTS.md` from `assets/AGENTS.claude-bridge.template.md` instructs Codex to read `CLAUDE.md` | `.agents/skills -> ../.claude/skills` |
 
-- current-state doc: `docs/productization/codebase-current-state.md`
-- lightweight fallback current-state doc: `docs/codebase-current-state.md`
-- construct docs: `docs/construct/<topic>.md`
-- active roadmap: `docs/productization/active-roadmap.md`
-- lightweight fallback active roadmap: `docs/roadmap/active-roadmap.md`
-- optional specs: `docs/productization/specs/YYYY-MM-DD-<topic>.md` (fallback `docs/roadmap/specs/`), created only when a roadmap item needs a design decision
-
-Do not place the codebase current-state entrypoint under `docs/construct/`. Construct docs are topic-based human-facing system construction documents, not the AI/agent current-state entrypoint.
-
-## Cross-Agent Bridge
-
-Vento assets are agent-neutral, but loading is host-specific. Codex natively reads
-`AGENTS.md` and `.agents/skills`; Claude Code natively reads `CLAUDE.md` and
-`.claude/skills`. Use native-first initialization:
-
-- If neither host has guidance, initialize only the active host's native files.
-- A first-time Claude Code bootstrap creates `CLAUDE.md`; it does not create
-  `AGENTS.md` or force `@AGENTS.md`.
-- A first-time Codex bootstrap creates `AGENTS.md`; it does not create `CLAUDE.md`.
-- A project using only one host does not need bridge files and must not receive
-  missing-bridge warnings.
-
-When the second host is explicitly added, preserve whichever host was initialized
-first as the authoritative source:
-
-- **Codex first**: create `CLAUDE.md` with `@AGENTS.md`; if project skills exist,
-  create `.claude/skills -> ../.agents/skills`.
-- **Claude Code first**: create a pointer-only `AGENTS.md` that instructs Codex to
-  read and follow `CLAUDE.md`; if project skills exist, create
-  `.agents/skills -> ../.claude/skills`.
-- Codex has no portable, documented `@CLAUDE.md` import equivalent. Do not present
-  the pointer-only `AGENTS.md` as a native import; it is an explicit read-first
-  instruction.
-- If both guidance files or both skill directories already contain independent
-  content, report a split-brain conflict. Do not replace, merge, or choose an
-  authority without user approval.
-- Never create circular bridges or two symlinks that point at each other.
-
-Use `assets/CLAUDE.template.md` for Claude-native initialization,
-`assets/CLAUDE.agents-bridge.template.md` for Codex-first bridging, and
-`assets/AGENTS.claude-bridge.template.md` for Claude-first bridging.
-
-## Workflow
-
-1. Read existing guidance first: `AGENTS.md`, `CLAUDE.md`, `.agents/skills`, `.claude/skills`, README, docs, package/build/test config, CI config, main entry files, schema or route files if present.
-2. Build a short project inventory with real paths and commands.
-3. Determine the host state: uninitialized, Codex-native, Claude-native,
-   Codex-authoritative portable, Claude-authoritative portable, or split-brain.
-4. Sort findings by destination before writing:
-   - policy, authorization, context pointers, architecture guardrails, and completion gates -> the active authoritative guidance file
-   - project inventory, module map, technical stack, detailed commands, and current implementation facts -> current-state docs
-   - task-specific workflows, reuse points, and validation matrices -> project skills
-   - future demand and priority -> roadmap
-   - design decisions for a specific roadmap item -> a spec linked from that item
-5. Identify stable boundaries, high-risk areas, core commands, reusable entry points, and missing facts.
-6. Propose the Vento asset plan before writing. Propose bridges only when adding a second host.
-7. After explicit write approval, create or update only the agreed baseline files.
-8. Report the authoritative host, what was created, what was skipped, and what facts remain unconfirmed.
-
-## Output Rules
-
-- Treat the authoritative `AGENTS.md` or `CLAUDE.md` as policy-first, not inventory-first.
-- Keep the authoritative guidance executable and concise: behavior rules, current-fact entry points, high-risk architecture guardrails, and Vento maintenance gates.
-- If creating guidance and current-state docs, write current implementation facts into current-state first and make the authoritative guidance point to it.
-- If creating construct docs, create only topic-specific skeletons that explain implemented flows, state transitions, data locations, or invariants.
-- Do not put full module maps, API route lists, docs inventories, business data definitions, or detailed command matrices in the authoritative guidance file.
-- Do not move detailed subsystem guidance into the authoritative guidance file; use current-state docs or propose project skills instead.
-- Keep guidance commands to core install/build/typecheck/test/start commands.
-- Do not write future roadmap items into current-state docs.
-- Do not copy facts from another repository.
+Preserve the marker in the Codex pointer. If the hosts already have independent
+rules or skill trees, report the conflict and resolve ownership with the user
+before changing either side. Never create circular imports or reciprocal symlinks.

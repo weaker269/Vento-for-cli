@@ -5,33 +5,20 @@ from __future__ import annotations
 
 import argparse
 import re
-import sys
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from architecture import (
-    discover_authoritative_guidance,
-    documentation_integration,
-    find_manifest,
-    validate_manifest,
-    verification_status,
-    view_budget,
-)
-import flows
-
 
 FRONTMATTER_RE = re.compile(r"^---\n(?P<body>.*?)\n---\n", re.DOTALL)
 CURRENT_STATE_NAME_RE = re.compile(r"(?:^|[-_])(?:codebase-)?current-state(?:[-_]|$)", re.IGNORECASE)
 
 ACTIVE_ROADMAPS = ("docs/roadmap/active-roadmap.md", "docs/productization/active-roadmap.md")
-SPEC_DIRS = ("docs/productization/specs", "docs/roadmap/specs")
-LEGACY_PLANNING_DIRS = ("docs/superpowers",)
-SPEC_STATUSES = {"Draft", "Accepted", "Implemented", "Superseded"}
-# 匹配 roadmap 中的 `Spec:`、`Spec (optional):`、`Plan:`、`Parent Spec:` 等链接行
-LINKED_PLANNING_RE = re.compile(r"^\s*(?:-\s*)?(?:Parent\s+)?(?:Spec|Plan)\b[^:\n]*:(?P<value>.*)$")
+DECISION_STATUSES = {"Proposed", "Accepted", "Implemented", "Rejected", "Superseded"}
+# Older roadmaps used Spec and Plan fields. Keep checking those references in place.
+PLANNING_FIELD_RE = re.compile(
+    r"^\s*(?:-\s*)?(?:(?:Parent|Related)\s+)?(?:Decisions?|Spec|Plan|(?:相关)?决策)\b[^:：\n]*[:：]", re.I
+)
 BACKTICK_MD_RE = re.compile(r"`([^`\s]+\.md)`")
-MARKDOWN_LINK_MD_RE = re.compile(r"\]\(([^)\s#]+\.md)(?:#[^)]*)?\)")
-SPEC_STATUS_RE = re.compile(r"^Status:\s*(?P<status>\S+)", re.MULTILINE)
+MARKDOWN_LINK_MD_RE = re.compile(r"\[[^\]\n]*\]\(([^)\s#]+\.md)(?:#[^)]*)?\)")
+EXAMPLE_RE = re.compile(r"<!--.*?-->|^ {0,3}(```|~~~)[^\n]*\n.*?^ {0,3}\1[ \t]*$", re.M | re.S)
 
 
 def check_guidance(path: Path) -> tuple[list[str], list[str]]:
@@ -94,58 +81,136 @@ def check_construct_boundaries(root: Path) -> list[str]:
         if CURRENT_STATE_NAME_RE.search(doc.stem):
             warnings.append(
                 f"{doc}: current-state entrypoint appears to be under docs/construct; "
-                "prefer docs/productization/codebase-current-state.md or docs/codebase-current-state.md"
+                "prefer docs/codebase-current-state.md"
             )
 
     return warnings
 
 
 def check_planning_assets(root: Path) -> tuple[list[str], list[str]]:
-    """校验规划资产：roadmap 链接的 spec/plan 必须存在，spec 需有合法状态，旧工具目录只提示迁移。"""
     issues: list[str] = []
     warnings: list[str] = []
-
     for relative in ACTIVE_ROADMAPS:
         roadmap = root / relative
-        if not roadmap.exists():
+        if not roadmap.is_file():
             continue
-        for number, line in enumerate(roadmap.read_text(encoding="utf-8").splitlines(), start=1):
-            match = LINKED_PLANNING_RE.match(line)
-            if not match:
-                continue
-            value = match.group("value")
-            # 反引号路径按仓库根解析，Markdown 链接按 roadmap 所在目录解析
-            refs = [(ref, root / ref) for ref in BACKTICK_MD_RE.findall(value)]
-            refs += [(ref, roadmap.parent / ref) for ref in MARKDOWN_LINK_MD_RE.findall(value)]
+        text = roadmap.read_text(encoding="utf-8")
+        count = len(text.splitlines())
+        if count > 2000:
+            warnings.append(f"{roadmap}: {count} lines, consider rotating the roadmap")
+
+        # Keep line numbers stable when skipping commented examples and code fences.
+        text = EXAMPLE_RE.sub(lambda m: "\n" * m[0].count("\n"), text)
+        for number, line in enumerate(text.splitlines(), start=1):
+            field = PLANNING_FIELD_RE.match(line)
+            refs = [(ref, root / ref) for ref in BACKTICK_MD_RE.findall(line)]
+            refs += [(ref, roadmap.parent / ref) for ref in MARKDOWN_LINK_MD_RE.findall(line)]
             for ref, target in refs:
-                if "<" in ref or "YYYY" in ref:
+                if not field and "decisions" not in Path(ref).parts:
                     continue
-                if not target.exists():
+                if "://" in ref or "<" in ref:
+                    continue
+                if not target.is_file():
                     issues.append(f"{roadmap}:{number}: linked planning artifact does not exist: {ref}")
 
-    for relative in SPEC_DIRS:
-        spec_dir = root / relative
-        if not spec_dir.is_dir():
-            continue
-        for spec in sorted(spec_dir.glob("*.md")):
-            if spec.name == "README.md":
+    # Existing designs keep their original status vocabulary until explicitly migrated.
+    for folder in ("docs/productization/specs", "docs/roadmap/specs"):
+        for legacy in sorted((root / folder).glob("*.md")):
+            if legacy.name == "README.md":
                 continue
-            match = SPEC_STATUS_RE.search(spec.read_text(encoding="utf-8"))
-            status = match.group("status").strip("`*") if match else None
-            if status not in SPEC_STATUSES:
-                warnings.append(
-                    f"{spec}: missing or unrecognized Status; use Draft, Accepted, Implemented, or Superseded"
-                )
+            match = re.search(r"^Status:[ \t]*(.+)$", legacy.read_text(encoding="utf-8"), re.M)
+            if not match or match[1].strip(" `*") not in {"Draft", "Accepted", "Implemented", "Superseded"}:
+                warnings.append(f"{legacy}: missing or unrecognized legacy Status")
 
-    for relative in LEGACY_PLANNING_DIRS:
-        legacy = root / relative
-        if legacy.is_dir():
-            warnings.append(
-                f"{legacy}: legacy tool-specific planning path; keep links intact, write new specs "
-                "under docs/productization/specs/, and migrate only with explicit approval"
-            )
-
+    if (root / "docs/superpowers").is_dir():
+        warnings.append("docs/superpowers: legacy tool-specific planning path, preserve existing links")
     return issues, warnings
+
+
+def check_decision(path: Path, issues: list[str]) -> Path | None:
+    text = EXAMPLE_RE.sub("", path.read_text(encoding="utf-8"))
+    statuses = re.findall(r"^Status:[ \t]*(.*)$", text, re.M)
+    if len(statuses) != 1 or statuses[0].strip() not in DECISION_STATUSES:
+        issues.append(f"{path}: expected one Status line with {', '.join(sorted(DECISION_STATUSES))}")
+        return None
+
+    status = statuses[0].strip()
+    populated: set[str] = set()
+    heading = ""
+    for line in text.splitlines():
+        if line.startswith("## "):
+            heading = line[3:].strip().casefold()
+        elif line.startswith(("#", "Status:", "Superseded by:")):
+            continue
+        elif heading and re.search(r"\w", line):
+            populated.add(heading)
+    if not populated.intersection({"decision", "proposal", "决策", "方案"}):
+        issues.append(f"{path}: missing or empty Decision or Proposal section")
+    if status == "Rejected" and not populated.intersection({"rejection reason", "否决原因"}):
+        issues.append(f"{path}: missing or empty Rejection reason section")
+
+    if status == "Superseded":
+        links = re.findall(r"^Superseded by:(.*)$", text, re.M)
+        match = MARKDOWN_LINK_MD_RE.fullmatch(links[0].strip()) if len(links) == 1 else None
+        if not match:
+            issues.append(f"{path}: expected a Superseded by link to the replacement Decision")
+            return None
+        return (path.parent / match[1]).resolve()
+    return None
+
+
+def check_decisions(root: Path, paths: list[Path] | None = None) -> list[str]:
+    directory = (root / "docs/decisions").resolve()
+    if paths is None:
+        paths = sorted(p for p in directory.glob("*.md") if p.name != "README.md")
+    issues: list[str] = []
+    checked: set[Path] = set()
+    for entry in paths:
+        path: Path | None = (root / entry).resolve()
+        chain: set[Path] = set()
+        while path is not None and path not in checked:
+            if path in chain:
+                issues.append(f"{path}: replacement cycle in Superseded by links")
+                break
+            if (path.parent != directory or path.suffix != ".md"
+                    or path.name == "README.md" or not path.is_file()):
+                issues.append(f"{entry}: expected an existing Decision under docs/decisions/, got {path}")
+                break
+            chain.add(path)
+            path = check_decision(path, issues)
+        checked.update(chain)
+    return issues
+
+
+def discover_authoritative_guidance(root: Path) -> tuple[str | None, str | None]:
+    agents_md = root / "AGENTS.md"
+    claude_md = root / "CLAUDE.md"
+    agents_exists = agents_md.exists()
+    claude_exists = claude_md.exists()
+    agents_text = agents_md.read_text(encoding="utf-8", errors="replace") if agents_exists else ""
+    claude_text = claude_md.read_text(encoding="utf-8", errors="replace") if claude_exists else ""
+    agents_to_claude = "vento-bridge: authoritative=CLAUDE.md" in agents_text
+    claude_to_agents = "@AGENTS.md" in claude_text
+
+    if claude_to_agents and not agents_exists:
+        return None, "CLAUDE.md imports missing AGENTS.md"
+    if agents_to_claude and not claude_exists:
+        return None, "AGENTS.md points to missing CLAUDE.md"
+
+    if agents_exists and not claude_exists:
+        return "AGENTS.md", None
+    if claude_exists and not agents_exists:
+        return "CLAUDE.md", None
+    if not agents_exists and not claude_exists:
+        return None, None
+
+    if agents_to_claude and claude_to_agents:
+        return None, "AGENTS.md and CLAUDE.md form a circular authority bridge"
+    if agents_to_claude:
+        return "CLAUDE.md", None
+    if claude_to_agents:
+        return "AGENTS.md", None
+    return None, "AGENTS.md and CLAUDE.md contain independent guidance; choose one authoritative file"
 
 
 def check_cross_agent_bridge(root: Path) -> list[str]:
@@ -195,76 +260,7 @@ def project_skill_files(root: Path) -> list[Path]:
     return list(files.values())
 
 
-def check_architecture(root: Path) -> tuple[list[str], list[str]]:
-    """Validate opt-in architecture manifests without requiring draw.io."""
-    issues: list[str] = []
-    warnings: list[str] = []
-    manifest, data, parse_errors = find_manifest(root)
-    issues.extend(parse_errors)
-    if manifest is None or data is None:
-        return issues, warnings
-    issues.extend(validate_manifest(root, manifest, data))
-    if not (manifest.parent / "README.md").exists():
-        warnings.append(
-            f"{manifest}: architecture README.md is missing; add a human-facing scope and provenance entry"
-        )
-    integration = documentation_integration(root, manifest, data)
-    if not integration["configured"]:
-        warnings.append(
-            f"{manifest}: architecture is not linked from a current-state/map document"
-        )
-    for value in integration["missing"]:
-        warnings.append(f"{manifest}: missing integration target {value}")
-    for value in integration["unlinked"]:
-        warnings.append(f"{manifest}: integration target does not link architecture assets: {value}")
-    budget = view_budget(root, data)
-    if isinstance(budget, dict) and "error" not in budget:
-        for view, result in budget.items():
-            for finding in result["budget_issues"]:
-                warnings.append(f"{manifest}: view {view} exceeds density budget ({finding})")
-    if data.get("status") == "active":
-        verification = verification_status(issues, budget, data)
-        for key in ("semantic_status", "render_status", "visual_status"):
-            if verification[key] == "failed":
-                issues.append(f"{manifest}: {key} is failed")
-            elif verification[key] == "unverified":
-                warnings.append(f"{manifest}: {key} is unverified")
-    return issues, warnings
-
-
-def check_flows(root: Path) -> tuple[list[str], list[str]]:
-    issues: list[str] = []
-    warnings: list[str] = []
-    manifest, data, parse_errors = flows.find_manifest(root)
-    issues.extend(parse_errors)
-    if manifest is None or data is None:
-        return issues, warnings
-    issues.extend(flows.validate_manifest(root, manifest, data))
-    if not (manifest.parent / "README.md").exists():
-        warnings.append(f"{manifest}: flow README.md is missing; add scope, scenarios, and provenance")
-    integration = flows.documentation_integration(root, manifest, data)
-    if not integration["configured"]:
-        warnings.append(f"{manifest}: flows are not linked from a current-state/map document")
-    for value in integration["missing"]:
-        warnings.append(f"{manifest}: missing integration target {value}")
-    for value in integration["unlinked"]:
-        warnings.append(f"{manifest}: integration target does not link flow assets: {value}")
-    if data.get("status") == "active":
-        for asset_id, verification in flows.asset_verification(data).items():
-            for key in ("render_status", "visual_status"):
-                if verification[key] == "failed":
-                    issues.append(f"{manifest}: flow asset {asset_id} {key} is failed")
-                elif verification[key] == "unverified":
-                    warnings.append(f"{manifest}: flow asset {asset_id} {key} is unverified")
-    return issues, warnings
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("root", nargs="?", default=".")
-    args = parser.parse_args()
-
-    root = Path(args.root).resolve()
+def check_project(root: Path) -> tuple[list[str], list[str]]:
     issues: list[str] = []
     warnings: list[str] = []
 
@@ -279,39 +275,41 @@ def main() -> int:
 
     warnings.extend(check_construct_boundaries(root))
     warnings.extend(check_cross_agent_bridge(root))
-    architecture_issues, architecture_warnings = check_architecture(root)
-    issues.extend(architecture_issues)
-    warnings.extend(architecture_warnings)
-    flow_issues, flow_warnings = check_flows(root)
-    issues.extend(flow_issues)
-    warnings.extend(flow_warnings)
     planning_issues, planning_warnings = check_planning_assets(root)
     issues.extend(planning_issues)
     warnings.extend(planning_warnings)
 
-    for candidate in (root / relative for relative in ACTIVE_ROADMAPS):
-        if candidate.exists():
-            line_count = len(candidate.read_text().splitlines())
-            if line_count > 2000:
-                issues.append(f"{candidate}: {line_count} lines, exceeds Vento roadmap rotation gate")
+    issues.extend(check_decisions(root))
+    return issues, warnings
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", nargs="?", default=".", type=Path)
+    parser.add_argument(
+        "--decision", action="append", type=Path, metavar="PATH",
+        help="check only this project-relative Decision and its replacement chain (repeatable)",
+    )
+    args = parser.parse_args()
+    root = args.root.resolve()
+    if not root.is_dir():
+        parser.error(f"project root is not a directory: {root}")
+    if args.decision:
+        issues, warnings = check_decisions(root, args.decision), []
+    else:
+        issues, warnings = check_project(root)
 
     if issues:
         print("Vento validation issues:")
         for issue in issues:
             print(f"- {issue}")
-        if warnings:
-            print("Vento validation warnings:")
-            for warning in warnings:
-                print(f"- {warning}")
-        return 1
-
     if warnings:
-        print("Vento validation passed with warnings:")
+        print("Vento validation warnings:")
         for warning in warnings:
             print(f"- {warning}")
-        return 0
-
-    print("Vento validation passed")
+    if issues:
+        return 1
+    print("Vento validation passed" + (" with warnings" if warnings else ""))
     return 0
 
 

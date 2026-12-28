@@ -1,33 +1,12 @@
 # Active Roadmap
 
 Status: Active
-Created at: YYYY-MM-DD
 
-This roadmap is the active planning source. Deprecated roadmaps are historical references only.
-
-## Items
-
-### R-YYYY-MM-DD-01: Title
+## R-001 <!-- Name the outcome. -->
 
 Status: Todo
 
-Problem:
-- 
-
-Goal:
-- 
-
-Scope:
-- 
-
-Acceptance:
-- 
-
-Linked artifacts:
-- Spec (optional):
-- Commits:
-- Validation:
-
-Open questions:
-- 
-
+<!-- State the goal. Add scope, acceptance, open questions, commits or
+verification only as useful. Link an existing Decision when relevant.
+Decision: [Topic](../decisions/YYYY-MM-DD-topic.md)
+Remove template comments before saving. -->
